@@ -9,14 +9,66 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
-// In-memory employee data
 const employees = [
   { id: 1, name: 'Aarav Sharma', department: 'Engineering' },
   { id: 2, name: 'Priya Nair', department: 'Product Management' },
   { id: 3, name: 'Rohan Verma', department: 'DevOps & Infrastructure' }
 ];
 
-// Home route
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&')
+    .replace(/</g, '<')
+    .replace(/>/g, '>')
+    .replace(/"/g, '"');
+}
+
+function renderEmployeesPage(errorMessage = '') {
+  const rows = employees
+    .map(emp => `<tr><td>${emp.id}</td><td>${escapeHtml(emp.name)}</td><td>${escapeHtml(emp.department)}</td></tr>`)
+    .join('');
+
+  const errorBanner = errorMessage ? `<div class="error">${escapeHtml(errorMessage)}</div>` : '';
+
+  return `
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <meta charset="UTF-8" />
+      <title>Employees | Employee Directory</title>
+      <link rel="stylesheet" href="/styles.css" />
+    </head>
+    <body>
+      <header>
+        <h1>Employee Directory</h1>
+      </header>
+      <nav>
+        <a href="/">Home</a>
+        <a href="/employees">View Employees</a>
+      </nav>
+      <div class="card">
+        <h2>Add New Employee</h2>
+        ${errorBanner}
+        <form action="/employees" method="POST">
+          <input type="text" name="name" placeholder="Full Name" />
+          <input type="text" name="department" placeholder="Department" />
+          <button type="submit">Add Employee</button>
+        </form>
+      </div>
+      <div class="card">
+        <h2>Current Employees (${employees.length})</h2>
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Name</th><th>Department</th></tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </body>
+    </html>
+  `;
+}
+
 app.get('/', (req, res) => {
   res.send(`
     <!DOCTYPE html>
@@ -44,40 +96,25 @@ app.get('/', (req, res) => {
   `);
 });
 
-// Employee listing route
 app.get('/employees', (req, res) => {
-  const rows = employees
-    .map(emp => `<tr><td>${emp.id}</td><td>${emp.name}</td><td>${emp.department}</td></tr>`)
-    .join('');
+  res.send(renderEmployeesPage());
+});
 
-  res.send(`
-    <!DOCTYPE html>
-    <html lang="en">
-    <head>
-      <meta charset="UTF-8" />
-      <title>Employees | Employee Directory</title>
-      <link rel="stylesheet" href="/styles.css" />
-    </head>
-    <body>
-      <header>
-        <h1>Employee Directory</h1>
-      </header>
-      <nav>
-        <a href="/">Home</a>
-        <a href="/employees">View Employees</a>
-      </nav>
-      <div class="card">
-        <h2>Current Employees (${employees.length})</h2>
-        <table>
-          <thead>
-            <tr><th>ID</th><th>Name</th><th>Department</th></tr>
-          </thead>
-          <tbody>${rows}</tbody>
-        </table>
-      </div>
-    </body>
-    </html>
-  `);
+app.post('/employees', (req, res) => {
+  const name = (req.body.name || '').trim();
+  const department = (req.body.department || '').trim();
+
+  if (!name || !department) {
+    return res.status(400).send(renderEmployeesPage('Both Name and Department are required.'));
+  }
+
+  employees.push({
+    id: employees.length + 1,
+    name,
+    department
+  });
+
+  res.redirect('/employees');
 });
 
 app.listen(PORT, HOST, () => {
