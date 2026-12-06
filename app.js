@@ -1,9 +1,12 @@
 const express = require('express');
 const path = require('path');
+const pkg = require('./package.json');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 const HOST = process.env.HOST || '127.0.0.1';
+const APP_NAME = 'Employee Directory';
+const APP_VERSION = pkg.version || '1.0.0';
 
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
@@ -35,12 +38,13 @@ function renderEmployeesPage(errorMessage = '') {
     <html lang="en">
     <head>
       <meta charset="UTF-8" />
-      <title>Employees | Employee Directory</title>
+      <title>Employees | ${APP_NAME}</title>
       <link rel="stylesheet" href="/styles.css" />
     </head>
     <body>
       <header>
-        <h1>Employee Directory</h1>
+        <h1>${APP_NAME}</h1>
+        <span>Release v${APP_VERSION}</span>
       </header>
       <nav>
         <a href="/">Home</a>
@@ -75,20 +79,22 @@ app.get('/', (req, res) => {
     <html lang="en">
     <head>
       <meta charset="UTF-8" />
-      <title>Employee Directory</title>
+      <title>${APP_NAME}</title>
       <link rel="stylesheet" href="/styles.css" />
     </head>
     <body>
       <header>
-        <h1>Employee Directory</h1>
+        <h1>${APP_NAME}</h1>
+        <span>Release v${APP_VERSION}</span>
       </header>
       <nav>
         <a href="/">Home</a>
         <a href="/employees">View Employees</a>
       </nav>
       <div class="card">
-        <h2>Welcome</h2>
+        <h2>Welcome to ${APP_NAME}</h2>
         <p>Browse team members and departments across the organization.</p>
+        <p><strong>Application:</strong> ${APP_NAME} | <strong>Version:</strong> v${APP_VERSION}</p>
         <p><a href="/employees">Go to Employee List →</a></p>
       </div>
     </body>
@@ -115,6 +121,10 @@ app.post('/employees', (req, res) => {
   });
 
   res.redirect('/employees');
+});
+
+app.get('/health', (req, res) => {
+  res.status(200).json({ status: 'ok', app: APP_NAME, version: APP_VERSION });
 });
 
 app.listen(PORT, HOST, () => {
