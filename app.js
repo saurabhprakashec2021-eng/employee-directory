@@ -5,8 +5,8 @@ const pkg = require('./package.json');
 const app = express();
 const PORT = process.env.PORT || 3000;
 const HOST = process.env.HOST || '127.0.0.1';
-const APP_NAME = 'Employee Directory';
-const APP_VERSION = pkg.version || '1.0.0';
+const APP_NAME = 'EMPLOYEE DIRECTORY';
+const APP_VERSION = pkg.version || '1.1.0';
 
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
