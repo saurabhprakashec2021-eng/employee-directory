@@ -48,10 +48,10 @@ function renderEmployeesPage(errorMessage = '') {
       </header>
       <nav>
         <a href="/">Home</a>
-        <a href="/employees">VIEW EMPLOYEES</a>
+        <a href="/employees">VIEW EMPLOYEE</a>
       </nav>
       <div class="card">
-        <h2>Add NEW EMPLOYEE</h2>
+        <h2>ADD NEW EMPLOYEE</h2>
         ${errorBanner}
         <form action="/employees" method="POST">
           <input type="text" name="name" placeholder="Full Name" />
